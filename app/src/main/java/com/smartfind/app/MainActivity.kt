@@ -64,6 +64,12 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
 
+    private data class ContactNumberChoice(
+        val displayNumber: String,
+        val normalizedNumber: String,
+        val labels: List<String>
+    )
+
     private val viewModel: MainViewModel by viewModels()
 
     private lateinit var statusText: TextView
@@ -215,6 +221,10 @@ class MainActivity : AppCompatActivity() {
             }
             R.id.menu_about -> {
                 startActivity(Intent(this, AboutActivity::class.java))
+                true
+            }
+            R.id.menu_help -> {
+                startActivity(Intent(this, HelpActivity::class.java))
                 true
             }
             else -> false
@@ -519,7 +529,7 @@ class MainActivity : AppCompatActivity() {
             null
         )
 
-        val numbers = mutableListOf<Pair<String, String>>() // (number, label)
+        val rawNumbers = mutableListOf<Pair<String, String>>() // (number, label)
         phoneCursor?.use { cursor ->
             while (cursor.moveToNext()) {
                 val number = cursor.getString(
@@ -534,31 +544,68 @@ class MainActivity : AppCompatActivity() {
                 val label = ContactsContract.CommonDataKinds.Phone.getTypeLabel(
                     resources, type, customLabel
                 ).toString()
-                numbers.add(number to label)
+                rawNumbers.add(number to label)
             }
         }
+
+        val numbers = buildContactNumberChoices(rawNumbers)
 
         when {
             numbers.isEmpty() -> {
                 Toast.makeText(this, getString(R.string.contact_no_numbers), Toast.LENGTH_SHORT).show()
             }
             numbers.size == 1 -> {
-                val normalized = PhoneNumberHelper.normalizeNumber(this, numbers.first().first)
-                addDesignatedNumber(normalized, contactName)
+                addDesignatedNumber(numbers.first().normalizedNumber, contactName)
             }
             else -> {
                 // Multiple numbers — let user choose
-                val items = numbers.map { (number, label) -> "$number ($label)" }.toTypedArray()
+                val items = numbers.map { choice ->
+                    formatContactNumberChoice(choice)
+                }.toTypedArray()
                 MaterialAlertDialogBuilder(this)
                     .setTitle(getString(R.string.choose_number_title, contactName))
                     .setItems(items) { _, which ->
-                        val normalized = PhoneNumberHelper.normalizeNumber(this, numbers[which].first)
-                        addDesignatedNumber(normalized, contactName)
+                        addDesignatedNumber(numbers[which].normalizedNumber, contactName)
                     }
                     .setNegativeButton(getString(R.string.cancel_button), null)
                     .show()
             }
         }
+    }
+
+    private fun buildContactNumberChoices(rawNumbers: List<Pair<String, String>>): List<ContactNumberChoice> {
+        val choicesByNormalized = linkedMapOf<String, Pair<String, LinkedHashSet<String>>>()
+
+        for ((number, label) in rawNumbers) {
+            val displayNumber = number.trim()
+            if (displayNumber.isEmpty()) continue
+
+            val normalized = PhoneNumberHelper.normalizeNumber(this, displayNumber).trim()
+            if (normalized.count { it.isDigit() } < SettingsManager.MIN_MATCH_DIGITS) continue
+
+            val cleanedLabel = label.trim()
+            val existing = choicesByNormalized[normalized]
+            if (existing == null) {
+                val labels = linkedSetOf<String>()
+                if (cleanedLabel.isNotEmpty()) labels.add(cleanedLabel)
+                choicesByNormalized[normalized] = displayNumber to labels
+            } else if (cleanedLabel.isNotEmpty()) {
+                existing.second.add(cleanedLabel)
+            }
+        }
+
+        return choicesByNormalized.map { (normalized, displayAndLabels) ->
+            ContactNumberChoice(
+                displayNumber = displayAndLabels.first,
+                normalizedNumber = normalized,
+                labels = displayAndLabels.second.toList()
+            )
+        }
+    }
+
+    private fun formatContactNumberChoice(choice: ContactNumberChoice): String {
+        if (choice.labels.isEmpty()) return choice.displayNumber
+        return "${choice.displayNumber} (${choice.labels.joinToString(" / ")})"
     }
 
     private fun addDesignatedNumber(number: String, contactName: String? = null) {

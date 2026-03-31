@@ -19,45 +19,17 @@
 package com.smartfind.app.util
 
 import android.media.AudioManager
-import com.smartfind.app.SettingsManager
 
 object AudioHelper {
 
-    fun saveState(audioManager: AudioManager, settings: SettingsManager) {
-        val currentVolume = audioManager.getStreamVolume(AudioManager.STREAM_ALARM)
-        val currentRingerMode = audioManager.ringerMode
-        settings.saveAudioState(currentVolume, currentRingerMode)
-    }
-
     fun maximizeAlarm(audioManager: AudioManager) {
-        // Override ringer mode to normal (bypass silent/vibrate)
-        try {
-            audioManager.ringerMode = AudioManager.RINGER_MODE_NORMAL
-        } catch (_: SecurityException) {
-            // May fail if DND access not granted - alarm still plays via STREAM_ALARM
-        }
-
-        // Set alarm volume to maximum
+        // Alarm playback uses STREAM_ALARM/USAGE_ALARM, so leave the user's
+        // global notification/ringer mode untouched and only raise alarm volume.
         val maxVolume = audioManager.getStreamMaxVolume(AudioManager.STREAM_ALARM)
         audioManager.setStreamVolume(
             AudioManager.STREAM_ALARM,
             maxVolume,
             0 // No flags - silent volume change
         )
-    }
-
-    fun restoreState(audioManager: AudioManager, settings: SettingsManager) {
-        val savedVolume = settings.getSavedVolume()
-        val savedRingerMode = settings.getSavedRingerMode()
-
-        if (savedVolume >= 0) {
-            try {
-                audioManager.setStreamVolume(AudioManager.STREAM_ALARM, savedVolume, 0)
-            } catch (_: Exception) { }
-        }
-
-        try {
-            audioManager.ringerMode = savedRingerMode
-        } catch (_: SecurityException) { }
     }
 }

@@ -20,7 +20,6 @@ package com.smartfind.app
 
 import android.content.Context
 import android.content.SharedPreferences
-import android.media.AudioManager
 import android.util.Log
 import java.security.GeneralSecurityException
 
@@ -38,8 +37,6 @@ class SettingsManager(context: Context) {
         private const val KEY_PHONE_NUMBERS = "phone_numbers"
         private const val KEY_SERVICE_ENABLED = "service_enabled"
         private const val KEY_LAST_CHECKED_SMS_TS = "last_checked_sms_ts"
-        private const val KEY_SAVED_VOLUME = "saved_volume"
-        private const val KEY_SAVED_RINGER_MODE = "saved_ringer_mode"
         private const val KEY_ALARM_ACTIVE = "alarm_active"
         private const val KEY_NUMBERS_CONFIRMED_TS = "numbers_confirmed_ts"
         private const val KEY_CONTACT_NAMES = "contact_names"
@@ -50,6 +47,7 @@ class SettingsManager(context: Context) {
         private const val KEY_RATE_LIMIT_TIMESTAMPS = "rate_limit_timestamps"
         private const val KEY_SERVICE_UNLOCK_COUNT = "service_unlock_count"
         private const val KEY_POLLING_INTERVAL_SEC = "polling_interval_sec"
+        private const val KEY_ALARM_SOUND_URI = "alarm_sound_uri"
         /** Number of device unlocks before the service-active notification is dismissed. */
         const val SERVICE_NOTIFICATION_UNLOCK_THRESHOLD = 3
         private const val DEFAULT_KEYWORD = "FIND"
@@ -237,19 +235,6 @@ class SettingsManager(context: Context) {
         prefs.edit().putLong(KEY_LAST_CHECKED_SMS_TS, timestamp).apply()
     }
 
-    // Audio state preservation
-    fun saveAudioState(volume: Int, ringerMode: Int) {
-        prefs.edit()
-            .putInt(KEY_SAVED_VOLUME, volume)
-            .putInt(KEY_SAVED_RINGER_MODE, ringerMode)
-            .apply()
-    }
-
-    fun getSavedVolume(): Int = prefs.getInt(KEY_SAVED_VOLUME, -1)
-
-    fun getSavedRingerMode(): Int =
-        prefs.getInt(KEY_SAVED_RINGER_MODE, AudioManager.RINGER_MODE_NORMAL)
-
     // Alarm active state for UI
     fun isAlarmActive(): Boolean = prefs.getBoolean(KEY_ALARM_ACTIVE, false)
 
@@ -346,6 +331,22 @@ class SettingsManager(context: Context) {
     }
 
     fun getPollingIntervalMs(): Long = getPollingIntervalSec() * 1000L
+
+    // Custom SmartFind alarm sound.
+    // Null/blank means: keep the default behaviour and use Android's system default alarm sound.
+    fun getAlarmSoundUri(): String? {
+        return prefs.getString(KEY_ALARM_SOUND_URI, null)?.takeIf { it.isNotBlank() }
+    }
+
+    fun setAlarmSoundUri(uri: String?) {
+        prefs.edit().apply {
+            if (uri.isNullOrBlank()) {
+                remove(KEY_ALARM_SOUND_URI)
+            } else {
+                putString(KEY_ALARM_SOUND_URI, uri)
+            }
+        }.apply()
+    }
 
     // ==========================================
     // Rate limiting — sliding window

@@ -19,7 +19,6 @@
 package com.smartfind.app
 
 import android.content.Context
-import android.media.AudioManager
 import androidx.test.core.app.ApplicationProvider
 import com.smartfind.app.testing.robolectric.RobolectricTest
 import io.kotest.core.spec.style.BehaviorSpec
@@ -218,40 +217,6 @@ class SettingsManagerSpec : BehaviorSpec({
                 val ts = System.currentTimeMillis()
                 settings.setLastCheckedSmsTimestamp(ts)
                 settings.getLastCheckedSmsTimestamp() shouldBe ts
-            }
-        }
-    }
-
-    // ==========================================
-    // Audio State
-    // ==========================================
-
-    Given("Audio State") {
-
-        When("no audio state has been saved") {
-            Then("default saved volume is -1") {
-                settings.getSavedVolume() shouldBe -1
-            }
-
-            Then("default saved ringer mode is NORMAL") {
-                settings.getSavedRingerMode() shouldBe AudioManager.RINGER_MODE_NORMAL
-            }
-        }
-
-        When("saveAudioState is called") {
-            Then("it stores volume and ringer mode") {
-                settings.saveAudioState(7, AudioManager.RINGER_MODE_VIBRATE)
-                settings.getSavedVolume() shouldBe 7
-                settings.getSavedRingerMode() shouldBe AudioManager.RINGER_MODE_VIBRATE
-            }
-        }
-
-        When("saveAudioState is called twice") {
-            Then("it overwrites previous values") {
-                settings.saveAudioState(5, AudioManager.RINGER_MODE_SILENT)
-                settings.saveAudioState(10, AudioManager.RINGER_MODE_NORMAL)
-                settings.getSavedVolume() shouldBe 10
-                settings.getSavedRingerMode() shouldBe AudioManager.RINGER_MODE_NORMAL
             }
         }
     }

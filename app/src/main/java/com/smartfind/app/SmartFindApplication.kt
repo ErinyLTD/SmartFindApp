@@ -43,6 +43,7 @@ class SmartFindApplication : Application() {
 
     companion object {
         const val CHANNEL_ALARM = "smartfind_alarm"
+        const val CHANNEL_FALLBACK_ALERT = "smartfind_fallback_alert"
         const val CHANNEL_TRIGGER = "smartfind_trigger"
         const val CHANNEL_SERVICE = "smartfind_service"
         const val CHANNEL_REMINDER = "smartfind_reminder"
@@ -204,6 +205,16 @@ class SmartFindApplication : Application() {
             enableVibration(true)
         }
 
+        val fallbackAlertChannel = NotificationChannel(
+            CHANNEL_FALLBACK_ALERT,
+            "SmartFind Emergency Alerts",
+            NotificationManager.IMPORTANCE_HIGH
+        ).apply {
+            description = "Urgent alerts when Android blocks the full alarm"
+            setBypassDnd(true)
+            enableVibration(true)
+        }
+
         val serviceChannel = NotificationChannel(
             CHANNEL_SERVICE,
             "SmartFind Service",
@@ -222,6 +233,7 @@ class SmartFindApplication : Application() {
 
         notificationManager.createNotificationChannel(alarmChannel)
         notificationManager.createNotificationChannel(triggerChannel)
+        notificationManager.createNotificationChannel(fallbackAlertChannel)
         notificationManager.createNotificationChannel(serviceChannel)
         notificationManager.createNotificationChannel(reminderChannel)
     }

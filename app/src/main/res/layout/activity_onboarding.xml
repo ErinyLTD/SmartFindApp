@@ -34,7 +34,6 @@
         android:paddingBottom="32dp"
         android:gravity="center_horizontal">
 
-        <!-- App name -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -42,37 +41,27 @@
             android:textSize="36sp"
             android:textStyle="bold"
             android:textColor="@color/primary"
-            android:layout_marginBottom="8dp" />
+            android:layout_marginBottom="12dp" />
 
-        <!-- Tagline -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Personal Phone Finder"
-            android:textSize="18sp"
+            android:text="@string/onboarding_tip_read_full_guide"
+            android:textSize="12sp"
             android:textColor="@color/text_secondary"
+            android:lineSpacingMultiplier="1.3"
             android:gravity="center"
-            android:layout_marginBottom="8dp" />
+            android:layout_marginBottom="16dp" />
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="SmartFind helps you locate your misplaced phone. When a trusted contact sends a trigger keyword via SMS, your phone sounds a loud alarm."
-            android:textSize="15sp"
-            android:textColor="@color/text_primary"
-            android:lineSpacingMultiplier="1.4"
-            android:gravity="center"
-            android:layout_marginBottom="28dp" />
-
-        <!-- Important disclaimer card -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             app:cardCornerRadius="16dp"
             app:cardElevation="0dp"
-            app:strokeWidth="0dp"
-            app:cardBackgroundColor="@color/notice_bg"
-            android:layout_marginBottom="28dp">
+            app:strokeColor="@color/card_stroke"
+            app:strokeWidth="1dp"
+            app:cardBackgroundColor="@color/card_background"
+            android:layout_marginBottom="20dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -81,38 +70,52 @@
                 android:padding="20dp">
 
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Important"
+                    android:text="@string/onboarding_primary_contact_title"
                     android:textSize="15sp"
                     android:textStyle="bold"
                     android:textColor="@color/text_primary"
                     android:layout_marginBottom="6dp" />
 
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="SmartFind is NOT an anti-theft tool. If your phone is stolen, use Google Find My Device (google.com/android/find) for remote lock, erase, and tracking."
+                    android:text="@string/onboarding_primary_contact_subtitle"
                     android:textSize="14sp"
                     android:textColor="@color/text_primary"
-                    android:lineSpacingMultiplier="1.3" />
+                    android:lineSpacingMultiplier="1.3"
+                    android:layout_marginBottom="12dp" />
+
+                <TextView
+                    android:id="@+id/onboardingPrimaryContactSummary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/onboarding_primary_contact_required"
+                    android:textSize="13sp"
+                    android:textColor="@color/warning_text"
+                    android:lineSpacingMultiplier="1.3"
+                    android:layout_marginBottom="12dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/selectPrimaryContactButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/onboarding_select_primary_contact"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    app:cornerRadius="12dp" />
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- ==========================================
-             How It Works — Step Cards
-             ========================================== -->
-
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="How It Works"
+            android:text="@string/onboarding_how_it_works_title"
             style="@style/SectionHeader"
             android:layout_marginStart="4dp"
             android:layout_marginBottom="12dp" />
 
-        <!-- Step 1 -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -143,7 +146,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Add trusted contacts from your phone book"
+                    android:text="@string/onboarding_help_step_add_contacts"
                     android:textSize="15sp"
                     android:textColor="@color/text_primary"
                     android:layout_marginStart="14dp" />
@@ -151,7 +154,6 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Step 2 -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -182,7 +184,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Set a trigger keyword (default: FIND)"
+                    android:text="@string/onboarding_help_keyword_step"
                     android:textSize="15sp"
                     android:textColor="@color/text_primary"
                     android:layout_marginStart="14dp" />
@@ -190,7 +192,6 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Step 3 -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -198,7 +199,7 @@
             app:cardElevation="0dp"
             app:strokeWidth="0dp"
             app:cardBackgroundColor="@color/primary_surface"
-            android:layout_marginBottom="16dp">
+            android:layout_marginBottom="8dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -221,7 +222,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Turn on the service"
+                    android:text="@string/onboarding_help_step_enable_service"
                     android:textSize="15sp"
                     android:textColor="@color/text_primary"
                     android:layout_marginStart="14dp" />
@@ -229,29 +230,51 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Result text -->
-        <TextView
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="When a trusted contact texts only the keyword, your phone sounds a loud alarm \u2014 even on silent."
-            android:textSize="14sp"
-            android:textColor="@color/text_secondary"
-            android:lineSpacingMultiplier="1.3"
-            android:gravity="center"
-            android:layout_marginBottom="24dp" />
+            app:cardCornerRadius="16dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp"
+            app:cardBackgroundColor="@color/primary_surface"
+            android:layout_marginBottom="20dp">
 
-        <!-- ==========================================
-             Disclaimer
-             ========================================== -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:text="4"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:textColor="@android:color/white"
+                    android:gravity="center"
+                    android:background="@drawable/bg_step_circle" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/onboarding_help_trigger_result"
+                    android:textSize="15sp"
+                    android:textColor="@color/text_primary"
+                    android:layout_marginStart="14dp" />
+
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             app:cardCornerRadius="16dp"
             app:cardElevation="0dp"
-            app:strokeColor="@color/card_stroke"
-            app:strokeWidth="1dp"
-            app:cardBackgroundColor="@color/card_background"
+            app:strokeWidth="0dp"
+            app:cardBackgroundColor="@color/notice_bg"
             android:layout_marginBottom="20dp">
 
             <LinearLayout
@@ -263,16 +286,16 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Disclaimer"
+                    android:text="@string/onboarding_important_disclaimer_title"
                     android:textSize="15sp"
                     android:textStyle="bold"
                     android:textColor="@color/text_primary"
-                    android:layout_marginBottom="6dp" />
+                    android:layout_marginBottom="8dp" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="SmartFind relies on SMS, which depends on your carrier and cellular reception. Messages may be delayed or not delivered at all. SmartFind is provided as is, without warranty of any kind. The developer is not liable for any damages arising from its use."
+                    android:text="@string/onboarding_important_disclaimer_body"
                     android:textSize="14sp"
                     android:textColor="@color/text_primary"
                     android:lineSpacingMultiplier="1.3" />
@@ -280,11 +303,10 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Privacy footnote -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="SmartFind works entirely offline. No data is sent to any server. Your contacts, keyword, and settings are stored encrypted on this device only."
+            android:text="@string/onboarding_privacy_footnote"
             android:textSize="12sp"
             android:textColor="@color/text_secondary"
             android:lineSpacingMultiplier="1.3"

@@ -27,6 +27,7 @@ import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.MediaPlayer
 import android.media.RingtoneManager
+import android.net.Uri
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
@@ -232,9 +233,9 @@ class AlarmService : Service() {
          * launches [MainActivity]. From the foreground Activity the alarm
          * service can then be started normally.
          *
-         * The notification uses the alarm channel (IMPORTANCE_HIGH, bypasses
-         * DND) so it will make the default notification sound and vibrate,
-         * providing at least some alert even if the full alarm can't start.
+         * The notification uses a dedicated high-importance alert channel so
+         * existing installs are not stuck with the silent foreground-alarm
+         * channel configuration.
          */
         fun postEmergencyFallbackNotification(context: Context, storedNumber: String, senderNumber: String) {
             val displaySender = resolveSenderDisplay(context, storedNumber, senderNumber)
@@ -250,7 +251,7 @@ class AlarmService : Service() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
 
-            val builder = NotificationCompat.Builder(context, SmartFindApplication.CHANNEL_ALARM)
+            val builder = NotificationCompat.Builder(context, SmartFindApplication.CHANNEL_FALLBACK_ALERT)
                 .setContentTitle("SmartFind: Trigger received!")
                 .setContentText("Triggered by $displaySender \u2014 tap to activate alarm")
                 .setStyle(NotificationCompat.BigTextStyle()
@@ -264,7 +265,7 @@ class AlarmService : Service() {
                 .setDefaults(NotificationCompat.DEFAULT_ALL)
 
             applyLockScreenPrivacy(
-                context, builder, SmartFindApplication.CHANNEL_ALARM,
+                context, builder, SmartFindApplication.CHANNEL_FALLBACK_ALERT,
                 publicTitle = "SmartFind: Trigger received!",
                 publicText = "Tap to activate alarm"
             ) {
@@ -392,9 +393,6 @@ class AlarmService : Service() {
     private fun startAlarmSound() {
         val audioManager = getSystemService(AUDIO_SERVICE) as AudioManager
 
-        // Save current audio state
-        AudioHelper.saveState(audioManager, settings)
-
         if (!isLowBattery) {
             // Normal mode: override to max alarm volume
             AudioHelper.maximizeAlarm(audioManager)
@@ -406,41 +404,55 @@ class AlarmService : Service() {
         Log.d(TAG, "audio|alarm_vol=$alarmVol/$maxVol|ringer_mode=${audioManager.ringerMode}")
 
         // Create and start MediaPlayer
-        try {
-            val alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
-            Log.d(TAG, "alarm_uri=$alarmUri")
+        val savedAlarmUri = settings.getAlarmSoundUri()?.let { value ->
+            runCatching { Uri.parse(value) }.getOrNull()
+        }
 
-            if (alarmUri == null) {
-                Log.e(TAG, "alarm_uri=NULL|no system alarm or ringtone URI available")
+        val alarmUris = listOfNotNull(
+            savedAlarmUri,
+            RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
+            RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
+        ).distinct()
+
+        if (alarmUris.isEmpty()) {
+            Log.e(TAG, "alarm_uri=NULL|no saved, system alarm, or ringtone URI available")
+            return
+        }
+
+        for (alarmUri in alarmUris) {
+            try {
+                Log.d(TAG, "alarm_uri=$alarmUri")
+
+                mediaPlayer = MediaPlayer().apply {
+                    setAudioAttributes(
+                        AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_ALARM)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                            .build()
+                    )
+                    Log.d(TAG, "setAudioAttributes=OK")
+
+                    setDataSource(this@AlarmService, alarmUri)
+                    Log.d(TAG, "setDataSource=OK")
+
+                    // Low battery: play once (no loop) to conserve power
+                    // Normal: loop continuously until user stops it
+                    isLooping = !isLowBattery
+                    Log.d(TAG, "isLooping=$isLooping")
+
+                    prepare()
+                    Log.d(TAG, "prepare=OK")
+
+                    start()
+                    Log.d(TAG, "MediaPlayer.start=OK|isPlaying=$isPlaying")
+                }
+
                 return
+            } catch (e: Exception) {
+                Log.e(TAG, "startAlarmSound failed for $alarmUri|${e.javaClass.simpleName}: ${e.message}", e)
+                mediaPlayer?.release()
+                mediaPlayer = null
             }
-
-            mediaPlayer = MediaPlayer().apply {
-                setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ALARM)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .build()
-                )
-                Log.d(TAG, "setAudioAttributes=OK")
-
-                setDataSource(this@AlarmService, alarmUri)
-                Log.d(TAG, "setDataSource=OK")
-
-                // Low battery: play once (no loop) to conserve power
-                // Normal: loop continuously until user stops it
-                isLooping = !isLowBattery
-                Log.d(TAG, "isLooping=$isLooping")
-
-                prepare()
-                Log.d(TAG, "prepare=OK")
-
-                start()
-                Log.d(TAG, "MediaPlayer.start=OK|isPlaying=$isPlaying")
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "startAlarmSound FAILED|${e.javaClass.simpleName}: ${e.message}", e)
         }
     }
 
@@ -474,10 +486,6 @@ class AlarmService : Service() {
             }
         }
         mediaPlayer = null
-
-        // Restore audio settings
-        val audioManager = getSystemService(AUDIO_SERVICE) as AudioManager
-        AudioHelper.restoreState(audioManager, settings)
 
         // Release wake lock
         wakeLock?.let {

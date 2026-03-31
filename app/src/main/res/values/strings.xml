@@ -52,4 +52,24 @@
     <string name="confirm_button">Confirm</string>
     <string name="edit_numbers_button">Edit Numbers</string>
     <string name="numbers_confirmed_toast">Numbers confirmed</string>
+    <string name="onboarding_primary_contact_title">Primary Contact (Required)</string>
+    <string name="onboarding_primary_contact_subtitle">Choose one trusted contact before finishing setup.</string>
+    <string name="onboarding_primary_contact_help_note">You must select this before Get Started is enabled.</string>
+    <string name="onboarding_select_primary_contact">Select Primary Contact</string>
+    <string name="onboarding_change_primary_contact">Change Primary Contact</string>
+    <string name="onboarding_primary_contact_selected">Selected: %1$s (%2$s)</string>
+    <string name="onboarding_primary_contact_required">Please select a primary contact to continue.</string>
+    <string name="onboarding_tip_read_full_guide">Tip: Read this full guide before tapping Get Started.</string>
+    <string name="onboarding_how_it_works_title">How It Works</string>
+    <string name="onboarding_help_step_add_contacts">Add trusted contacts from your phonebook</string>
+    <string name="onboarding_help_keyword_step">Set a trigger keyword (default: FIND, <b>case-sensitive</b>)</string>
+    <string name="onboarding_help_step_enable_service">Turn on SmartFind to monitor SMS in the background</string>
+    <string name="onboarding_help_trigger_result">When a trusted contact texts only the exact keyword with matching <b>uppercase/lowercase</b>, SmartFind plays a loud alarm, even on silent.</string>
+    <string name="onboarding_important_disclaimer_title">Important &amp; Disclaimer</string>
+    <string name="onboarding_important_disclaimer_body">SmartFind is a personal phone finder, not an anti-theft tool. If your phone is stolen, use Google Find My Device (google.com/android/find) to lock, erase, or track it. SmartFind depends on carrier SMS delivery and cellular coverage, so trigger messages can be delayed or missed. SmartFind is provided as is, without warranty, and the developer is not liable for damages from its use.</string>
+    <string name="onboarding_privacy_footnote">SmartFind works entirely offline. No data is sent to any server. Your contacts, keyword, and settings are stored encrypted on this device only.</string>
+    <string name="onboarding_primary_contact_selected_title">Primary Contact Selected</string>
+    <string name="onboarding_primary_contact_selected_message">%1$s (%2$s) is now your primary contact. Open the main app now, or keep reading onboarding.</string>
+    <string name="onboarding_primary_contact_action_main_app">See Main App</string>
+    <string name="onboarding_primary_contact_action_continue">Continue Onboarding</string>
 </resources>

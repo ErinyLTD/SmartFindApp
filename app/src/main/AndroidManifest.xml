@@ -73,6 +73,10 @@
             android:name=".AboutActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".HelpActivity"
+            android:exported="false" />
+
         <!-- Priority maximized to reduce chance of another receiver aborting
              the broadcast before us. -->
         <receiver
