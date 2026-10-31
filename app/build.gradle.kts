@@ -33,7 +33,7 @@ android {
         minSdk = 26
         targetSdk = 36
         versionCode = 15
-        versionName = "1.1.3"
+        versionName = "1.1.4"
     }
 
     dependenciesInfo {

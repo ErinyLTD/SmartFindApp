@@ -47,6 +47,9 @@
     <string name="added_contact_toast">Added %s</string>
     <string name="contact_no_numbers">Contact has no phone numbers</string>
     <string name="choose_number_title">Choose Number for %s</string>
+    <string name="alphanumeric_sender_warning_title">Trust a sender name?</string>
+    <string name="alphanumeric_sender_warning_message">\"%s\" is a sender name, not a phone number. Sender names are not verified and can be faked by anyone sending SMS.\n\nOnly continue if you trust this sender, and use a custom, hard-to-guess trigger keyword instead of the default.</string>
+    <string name="alphanumeric_sender_warning_confirm">Trust sender</string>
     <string name="confirm_contacts_title">Confirm Your Contacts</string>
     <string name="confirm_contacts_msg">It\'s been 6 months. Please confirm your designated contacts are still correct:\n\n%s\n\nAre these contacts still correct?</string>
     <string name="confirm_button">Confirm</string>

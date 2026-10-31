@@ -20,6 +20,7 @@ package com.smartfind.app.util
 
 import android.content.Context
 import android.telephony.TelephonyManager
+import com.smartfind.app.SettingsManager
 
 object PhoneNumberHelper {
 
@@ -91,6 +92,39 @@ object PhoneNumberHelper {
         return "+$countryCode$local"
     }
 
+    /** Max length of an alphanumeric sender ID (GSM TP-OA field: 11 characters). */
+    private const val MAX_ALPHANUMERIC_SENDER_LENGTH = 11
+
+    /** Characters used as delimiters by [com.smartfind.app.SettingsManager] storage. */
+    private val STORAGE_DELIMITERS = charArrayOf(',', ':', '|')
+
+    /**
+     * Returns true if [sender] is an alphanumeric sender ID (e.g. "JSM", "MyBank"):
+     * contains at least one letter, is at most 11 characters, and contains no
+     * characters that would corrupt settings storage.
+     */
+    fun isAlphanumericSender(sender: String): Boolean {
+        val s = sender.trim()
+        return s.length in 1..MAX_ALPHANUMERIC_SENDER_LENGTH &&
+            s.any { it.isLetter() } &&
+            s.none { it in STORAGE_DELIMITERS || it.isISOControl() }
+    }
+
+    /**
+     * Converts a raw contact entry into the value to store as a trusted sender,
+     * or null if it can't be used. Alphanumeric sender IDs are kept as-is;
+     * phone numbers are normalized via [normalizeNumber] and must have at least
+     * [com.smartfind.app.SettingsManager.MIN_MATCH_DIGITS] digits.
+     */
+    fun normalizeSender(context: Context, raw: String): String? {
+        val trimmed = raw.trim()
+        if (trimmed.any { it.isLetter() }) {
+            return if (isAlphanumericSender(trimmed)) trimmed else null
+        }
+        val normalized = normalizeNumber(context, trimmed).trim()
+        return if (normalized.count { it.isDigit() } >= SettingsManager.MIN_MATCH_DIGITS) normalized else null
+    }
+
     /**
      * Compares two phone numbers by normalizing both to significant digits.
      *
@@ -107,6 +141,14 @@ object PhoneNumberHelper {
      *   "+447834120123" vs "+407834120123" → NO match (different country codes)
      */
     fun numbersMatch(storedNumber: String, incomingNumber: String): Boolean {
+        // Alphanumeric sender IDs (e.g. "JSM") only ever match exactly (case-insensitive).
+        // This also prevents an alphanumeric sender like "A7834120123" from matching a
+        // stored phone number once its letters are stripped.
+        if (storedNumber.any { it.isLetter() } || incomingNumber.any { it.isLetter() }) {
+            return isAlphanumericSender(storedNumber) && isAlphanumericSender(incomingNumber) &&
+                storedNumber.trim().equals(incomingNumber.trim(), ignoreCase = true)
+        }
+
         val stored = toSignificantDigits(storedNumber)
         val incoming = toSignificantDigits(incomingNumber)
         if (stored.isEmpty() || incoming.isEmpty()) return false

@@ -169,6 +169,21 @@ class SettingsManagerSpec : BehaviorSpec({
                 settings.getPhoneNumbers().shouldBeEmpty()
             }
         }
+
+        When("addPhoneNumber is called with an alphanumeric sender ID") {
+            Then("it stores the sender ID and its contact name") {
+                settings.addPhoneNumber(" JSM ", "Journey Service")
+                settings.getPhoneNumbers() shouldBe setOf("JSM")
+                settings.getContactName("JSM") shouldBe "Journey Service"
+            }
+        }
+
+        When("addPhoneNumber is called with a sender ID containing a delimiter") {
+            Then("it rejects the sender ID") {
+                settings.addPhoneNumber("A,B")
+                settings.getPhoneNumbers().shouldBeEmpty()
+            }
+        }
     }
 
     // ==========================================

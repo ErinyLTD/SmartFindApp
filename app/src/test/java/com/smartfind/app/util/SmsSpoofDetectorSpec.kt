@@ -363,4 +363,18 @@ class SmsSpoofDetectorSpec : BehaviorSpec({
             }
         }
     }
+
+
+    Given("isSuspicious - alphanumeric sender ID") {
+
+        When("display and originating addresses are an alphanumeric sender") {
+            Then("not suspicious") {
+                whenever(smsMessage.serviceCenterAddress).thenReturn("+441234567890")
+                whenever(smsMessage.displayOriginatingAddress).thenReturn("JSM")
+                whenever(smsMessage.originatingAddress).thenReturn("JSM")
+
+                SmsSpoofDetector.isSuspicious(context, smsMessage, -1).shouldBeFalse()
+            }
+        }
+    }
 })

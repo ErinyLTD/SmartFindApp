@@ -1333,4 +1333,34 @@ class SmsTriggerLogicSpec : BehaviorSpec({
             }
         }
     }
+
+
+    // ==========================================
+    // Alphanumeric sender IDs
+    // ==========================================
+
+    Given("an alphanumeric trusted sender") {
+
+        When("the sender name and keyword match") {
+            Then("the alarm triggers") {
+                shouldTriggerAlarm(
+                    designatedNumbers = setOf("JSM"),
+                    keyword = "FIND",
+                    senderNumber = "JSM",
+                    messageBody = "FIND"
+                ).shouldBeTrue()
+            }
+        }
+
+        When("a different sender name sends the keyword") {
+            Then("the alarm does not trigger") {
+                shouldTriggerAlarm(
+                    designatedNumbers = setOf("JSM"),
+                    keyword = "FIND",
+                    senderNumber = "JSMX",
+                    messageBody = "FIND"
+                ).shouldBeFalse()
+            }
+        }
+    }
 })

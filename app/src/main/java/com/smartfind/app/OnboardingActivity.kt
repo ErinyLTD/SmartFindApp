@@ -276,6 +276,22 @@ class OnboardingActivity : AppCompatActivity() {
     }
 
     private fun applyPrimaryContactSelection(contactName: String, choice: ContactNumberChoice) {
+        if (PhoneNumberHelper.isAlphanumericSender(choice.normalizedNumber)) {
+            // Alphanumeric sender IDs are not authenticated — confirm before trusting one
+            MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.alphanumeric_sender_warning_title)
+                .setMessage(getString(R.string.alphanumeric_sender_warning_message, choice.normalizedNumber))
+                .setPositiveButton(R.string.alphanumeric_sender_warning_confirm) { _, _ ->
+                    selectPrimaryContact(contactName, choice)
+                }
+                .setNegativeButton(getString(R.string.cancel_button), null)
+                .show()
+        } else {
+            selectPrimaryContact(contactName, choice)
+        }
+    }
+
+    private fun selectPrimaryContact(contactName: String, choice: ContactNumberChoice) {
         selectedPrimaryName = contactName
         selectedPrimaryNumber = choice.normalizedNumber
         selectedPrimaryDisplayNumber = choice.displayNumber
@@ -310,8 +326,7 @@ class OnboardingActivity : AppCompatActivity() {
             val displayNumber = number.trim()
             if (displayNumber.isEmpty()) continue
 
-            val normalized = PhoneNumberHelper.normalizeNumber(this, displayNumber).trim()
-            if (normalized.count { it.isDigit() } < SettingsManager.MIN_MATCH_DIGITS) continue
+            val normalized = PhoneNumberHelper.normalizeSender(this, displayNumber) ?: continue
 
             val cleanedLabel = label.trim()
             val existing = choicesByNormalized[normalized]

@@ -303,4 +303,41 @@ class PhoneNumberHelperNormalizeSpec : BehaviorSpec({
             }
         }
     }
+
+
+    Given("normalizeSender") {
+
+        When("given an alphanumeric sender ID") {
+            Then("it is kept as-is without a country code") {
+                setSimCountry("ro")
+                PhoneNumberHelper.normalizeSender(context, " JSM ") shouldBe "JSM"
+            }
+        }
+
+        When("given a local phone number") {
+            Then("it is normalized to international format") {
+                setSimCountry("ro")
+                PhoneNumberHelper.normalizeSender(context, "0741234567") shouldBe "+40741234567"
+            }
+        }
+
+        When("given a short code") {
+            Then("it is rejected") {
+                setSimCountry("ro")
+                PhoneNumberHelper.normalizeSender(context, "12345").shouldBeNull()
+            }
+        }
+
+        When("given a sender name with a storage delimiter") {
+            Then("it is rejected") {
+                PhoneNumberHelper.normalizeSender(context, "A,B").shouldBeNull()
+            }
+        }
+
+        When("given a blank value") {
+            Then("it is rejected") {
+                PhoneNumberHelper.normalizeSender(context, "   ").shouldBeNull()
+            }
+        }
+    }
 })

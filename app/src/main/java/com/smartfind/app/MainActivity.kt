@@ -580,8 +580,7 @@ class MainActivity : AppCompatActivity() {
             val displayNumber = number.trim()
             if (displayNumber.isEmpty()) continue
 
-            val normalized = PhoneNumberHelper.normalizeNumber(this, displayNumber).trim()
-            if (normalized.count { it.isDigit() } < SettingsManager.MIN_MATCH_DIGITS) continue
+            val normalized = PhoneNumberHelper.normalizeSender(this, displayNumber) ?: continue
 
             val cleanedLabel = label.trim()
             val existing = choicesByNormalized[normalized]
@@ -609,6 +608,22 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun addDesignatedNumber(number: String, contactName: String? = null) {
+        if (PhoneNumberHelper.isAlphanumericSender(number)) {
+            // Alphanumeric sender IDs are not authenticated — confirm before trusting one
+            MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.alphanumeric_sender_warning_title)
+                .setMessage(getString(R.string.alphanumeric_sender_warning_message, number))
+                .setPositiveButton(R.string.alphanumeric_sender_warning_confirm) { _, _ ->
+                    saveDesignatedNumber(number, contactName)
+                }
+                .setNegativeButton(getString(R.string.cancel_button), null)
+                .show()
+        } else {
+            saveDesignatedNumber(number, contactName)
+        }
+    }
+
+    private fun saveDesignatedNumber(number: String, contactName: String?) {
         viewModel.addPhoneNumber(number, contactName)
         EventLogger.logContactAdded(this, number)
         SmartFindApplication.scheduleNumbersReminder(this)

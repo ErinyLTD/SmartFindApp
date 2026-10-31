@@ -484,4 +484,75 @@ class PhoneNumberHelperSpec : BehaviorSpec({
             }
         }
     }
+
+
+    // ==========================================
+    // Alphanumeric sender IDs
+    // ==========================================
+
+    Given("isAlphanumericSender") {
+
+        When("checking valid sender names") {
+            Then("they are accepted") {
+                PhoneNumberHelper.isAlphanumericSender("JSM").shouldBeTrue()
+                PhoneNumberHelper.isAlphanumericSender(" MyBank ").shouldBeTrue()
+                PhoneNumberHelper.isAlphanumericSender("BANK24").shouldBeTrue()
+                PhoneNumberHelper.isAlphanumericSender("A&B Co.").shouldBeTrue()
+                PhoneNumberHelper.isAlphanumericSender("ABCDEFGHIJK").shouldBeTrue()
+            }
+        }
+
+        When("checking invalid sender names") {
+            Then("they are rejected") {
+                PhoneNumberHelper.isAlphanumericSender("").shouldBeFalse()
+                PhoneNumberHelper.isAlphanumericSender("   ").shouldBeFalse()
+                PhoneNumberHelper.isAlphanumericSender("+447834120123").shouldBeFalse()
+                PhoneNumberHelper.isAlphanumericSender("ABCDEFGHIJKL").shouldBeFalse()
+                PhoneNumberHelper.isAlphanumericSender("A,B").shouldBeFalse()
+                PhoneNumberHelper.isAlphanumericSender("A:B").shouldBeFalse()
+                PhoneNumberHelper.isAlphanumericSender("A|B").shouldBeFalse()
+                PhoneNumberHelper.isAlphanumericSender("A\nB").shouldBeFalse()
+            }
+        }
+    }
+
+    Given("numbersMatch with alphanumeric sender IDs") {
+
+        When("sender name matches exactly or with different case/whitespace") {
+            Then("it matches") {
+                PhoneNumberHelper.numbersMatch("JSM", "JSM").shouldBeTrue()
+                PhoneNumberHelper.numbersMatch("JSM", "jsm").shouldBeTrue()
+                PhoneNumberHelper.numbersMatch("JSM", " JSM ").shouldBeTrue()
+            }
+        }
+
+        When("sender name differs") {
+            Then("it does not match (no prefix/suffix matching)") {
+                PhoneNumberHelper.numbersMatch("JSM", "JSMX").shouldBeFalse()
+                PhoneNumberHelper.numbersMatch("JSM", "XJSM").shouldBeFalse()
+                PhoneNumberHelper.numbersMatch("JSM", "").shouldBeFalse()
+            }
+        }
+
+        When("comparing a sender name with a phone number") {
+            Then("it does not match in either direction") {
+                PhoneNumberHelper.numbersMatch("JSM", "+33612345678").shouldBeFalse()
+                PhoneNumberHelper.numbersMatch("+33612345678", "JSM").shouldBeFalse()
+            }
+        }
+
+        When("an alphanumeric sender contains a stored number's digits") {
+            Then("it does not match the stored phone number") {
+                PhoneNumberHelper.numbersMatch("+447834120123", "A7834120123").shouldBeFalse()
+                PhoneNumberHelper.numbersMatch("07834120123", "X447834120123").shouldBeFalse()
+            }
+        }
+
+        When("either value is blank") {
+            Then("it never matches") {
+                PhoneNumberHelper.numbersMatch("", "").shouldBeFalse()
+                PhoneNumberHelper.numbersMatch("  ", "  ").shouldBeFalse()
+            }
+        }
+    }
 })

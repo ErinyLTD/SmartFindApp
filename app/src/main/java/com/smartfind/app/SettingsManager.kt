@@ -21,6 +21,7 @@ package com.smartfind.app
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
+import com.smartfind.app.util.PhoneNumberHelper
 import java.security.GeneralSecurityException
 
 class SettingsManager(context: Context) {
@@ -155,7 +156,10 @@ class SettingsManager(context: Context) {
         // Reject empty or digit-less numbers — normalizeNumber can produce
         // bare country codes (e.g. "+44") from empty input, which would
         // pollute the stored numbers list without ever matching anything.
-        if (trimmed.isEmpty() || trimmed.count { it.isDigit() } < MIN_MATCH_DIGITS) return
+        // Alphanumeric sender IDs (e.g. "JSM") are accepted as-is.
+        val isValid = PhoneNumberHelper.isAlphanumericSender(trimmed) ||
+            (trimmed.none { it.isLetter() } && trimmed.count { it.isDigit() } >= MIN_MATCH_DIGITS)
+        if (!isValid) return
 
         val numbers = getPhoneNumbers().toMutableSet()
         numbers.add(trimmed)
